@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/classroom;MODE=MySQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ''
+app:
+  teacher-password: ${TEACHER_PASSWORD:local-teacher-change-me}
+  student-password: ${STUDENT_PASSWORD:local-student-change-me}
+  ai-token: ${AI_TOKEN:local-ai-change-me}

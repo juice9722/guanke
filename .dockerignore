@@ -1,0 +1,16 @@
+.git
+.tools
+.venv
+.env
+data
+models
+artifacts
+**/target
+**/build
+**/__pycache__
+**/.gradle
+**/.pytest_cache
+**/.ruff_cache
+**/*.log
+**/*.pdf
+.idea

@@ -1,0 +1,23 @@
+services:
+  ai:
+    image: classroom-ai-three-class:${IMAGE_TAG:-local}
+    build:
+      context: ./ai
+      dockerfile: Dockerfile.three-class
+    cpus: 1.0
+    mem_limit: 1200m
+    memswap_limit: 1200m
+    pids_limit: 160
+    environment:
+      AI_PIPELINE: posed-three-class
+      AI_DEVICE: cpu
+      SCRFD_MODEL: /models/scrfd-10g.onnx
+      THREE_CLASS_BACKBONE: /models/three-class/backbone-trusted.pt
+      THREE_CLASS_HEAD: /models/three-class/head.npz
+      OMP_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+    healthcheck:
+      test: [CMD, python, -c, "import json,urllib.request; r=json.load(urllib.request.urlopen('http://localhost:8000/health')); assert r.get('three_class_ready') is True"]
+      interval: 15s
+      timeout: 5s
+      retries: 6

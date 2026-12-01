@@ -1,0 +1,62 @@
+{
+  "jar_sha256": "9183e0da77873792d1beb1a2c83b0bb38f44a827572d6d4bd7ee38d085324028",
+  "settings": {
+    "ai": false,
+    "hikari": 8,
+    "tomcat": 32,
+    "jvm_max_mib": 384,
+    "jvm_cpu_count": 2,
+    "mysql_innodb_buffer_mib": 128,
+    "database": "isolated MySQL 8.0.42",
+    "network": "loopback",
+    "client": "Conda learn1",
+    "students": 60,
+    "rounds": 3,
+    "cycles": 10,
+    "requests_per_round": 3000
+  },
+  "mysql_version": "8.0.42",
+  "python": "3.12.14 0.28.1",
+  "benchmark_process_exit": 0,
+  "passed": true,
+  "rounds": [
+    {
+      "round": 1,
+      "requests": 3000,
+      "failed": 0,
+      "elapsed_seconds": 14.82116120000137,
+      "p95_ms": 346.0648000036599,
+      "p99_ms": 718.8643999979831,
+      "by_route_p95_ms": {
+        "feedback": 530.0557999871671,
+        "query": 312.0603999996092
+      }
+    },
+    {
+      "round": 2,
+      "requests": 3000,
+      "failed": 0,
+      "elapsed_seconds": 14.501895300010801,
+      "p95_ms": 257.3735000041779,
+      "p99_ms": 587.9218999907607,
+      "by_route_p95_ms": {
+        "feedback": 336.4214000030188,
+        "query": 229.86400000809226
+      }
+    },
+    {
+      "round": 3,
+      "requests": 3000,
+      "failed": 0,
+      "elapsed_seconds": 13.001799000005121,
+      "p95_ms": 209.5199000032153,
+      "p99_ms": 517.3165000014706,
+      "by_route_p95_ms": {
+        "feedback": 382.38969999656547,
+        "query": 166.81070000049658
+      }
+    }
+  ],
+  "services_stopped": true,
+  "production_workload": false
+}

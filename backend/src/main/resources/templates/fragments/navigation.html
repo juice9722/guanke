@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><body>
+<aside th:fragment="rail(page, audience)" class="rail">
+  <a class="wordmark" th:href="${audience == 'admin' ? '/users' : '/studio'}" id="account-home"><svg th:replace="~{fragments/brand-icon :: icon}"></svg> 观课</a>
+  <nav aria-label="主导航">
+    <a th:if="${audience != 'admin'}" th:hidden="${audience == 'account'}" href="/studio#report" data-view="report" class="nav-entry teacher-only" th:classappend="${page == 'report' ? 'active' : ''}" th:attr="aria-current=${page == 'report' ? 'page' : null}">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h4 M9 12h6 M9 16h6"/></svg>反馈报告
+    </a>
+    <a th:if="${audience != 'admin'}" th:hidden="${audience == 'account'}" href="/analysis" class="nav-entry teacher-only" th:classappend="${page == 'analysis' ? 'active' : ''}" th:attr="aria-current=${page == 'analysis' ? 'page' : null}">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>AI 视觉观测
+    </a>
+    <a th:if="${audience != 'admin'}" th:hidden="${audience == 'account'}" href="/studio#members" data-view="members" class="nav-entry teacher-only">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c-2.6-1.8-6-2-9-1v14c3-1 6.4-.8 9 1 2.6-1.8 6-2 9-1V4c-3-1-6.4-.8-9 1z M12 5v14"/></svg>班级与课堂
+    </a>
+    <a th:if="${audience != 'teacher'}" th:hidden="${audience == 'account'}" href="/users" class="nav-entry admin-only" th:classappend="${page == 'users' ? 'active' : ''}" th:attr="aria-current=${page == 'users' ? 'page' : null}">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2 M16 5a3 3 0 0 1 0 6 M17 14a4 4 0 0 1 4 4v2"/></svg>用户管理
+    </a>
+    <a th:if="${audience != 'account'}" href="/combined-statistics" class="nav-entry" th:classappend="${page == 'combined-statistics' ? 'active' : ''}" th:attr="aria-current=${page == 'combined-statistics' ? 'page' : null}">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3a9 9 0 1 0 10 10H11z M15 3.5A8.5 8.5 0 0 1 20.5 9H15z"/></svg><span th:text="${audience == 'admin' ? '全局组合统计' : '任课组合统计'}">任课组合统计</span>
+    </a>
+    <a href="/account" class="nav-entry" th:classappend="${page == 'account' ? 'active' : ''}" th:attr="aria-current=${page == 'account' ? 'page' : null}">
+      <svg class="nav-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>我的账号
+    </a>
+  </nav>
+  <div class="rail-bottom"><span id="identity" class="shell-identity"></span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">退出登录 <span aria-hidden="true">↗</span></button></form></div>
+</aside>
+</body></html>

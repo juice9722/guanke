@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+  <title>反馈报告 · 观课</title>
+  <link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/workspace.css"></head>
+<body class="app-shell">
+<aside th:replace="~{fragments/navigation :: rail('studio', 'teacher')}"></aside>
+<script src="/studio-navigation.js"></script>
+<main class="workspace">
+
+  <h1 class="sr-only" id="page-title">反馈报告</h1>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div id="classroom-message" class="notice classroom-message" role="region" aria-labelledby="classroom-message-title" hidden>
+    <div role="status" aria-atomic="true"><strong id="classroom-message-title">收到学生请求</strong><p id="classroom-message-text"></p></div>
+    <div class="classroom-message-actions"><button type="button" class="btn" id="classroom-message-dismiss">稍后查看</button>
+    <button type="button" class="btn btn-primary" id="classroom-message-open">查看请求</button></div>
+  </div>
+  <p id="report-update" class="sr-only" role="status" aria-atomic="true"></p>
+  <section class="selection scope-toolbar" id="context-selection"><div id="group-selection"><label class="form-label" for="group">班级</label><select class="form-select" id="group"><option value="">暂无班级</option></select></div><div id="lesson-selection"><label class="form-label" for="lesson">课堂</label><select class="form-select" id="lesson"><option value="">暂无课堂</option></select></div></section>
+  <div id="lesson-status" class="lesson-status" hidden></div>
+  <div id="content"><section class="empty-state card skeleton"><span>◌</span><h2>正在准备课堂空间</h2><p>请稍候，正在读取你的班级。</p></section></div>
+
+  <div id="report-footer" class="report-footer" hidden><div id="response-history"></div><div class="report-export"><button type="button" id="export-report" class="btn btn-outline-primary" hidden>导出反馈数据</button></div></div>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</main>
+<dialog id="editor" aria-labelledby="dialog-title"><form id="editor-form"><h2 id="dialog-title"></h2><p id="dialog-description" class="text-secondary"></p><div id="dialog-fields"></div><p id="dialog-error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel" class="btn">取消</button><button type="submit" class="btn btn-primary">确认</button></div></form></dialog>
+<script src="/classroom-scope.js"></script><script src="/scope-select.js"></script><script src="/report-refresh.js"></script><script src="/studio-position.js"></script><script src="/studio.js"></script>
+</body></html>

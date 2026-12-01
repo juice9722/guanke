@@ -1,0 +1,28 @@
+\chapter{三分类AI分析}
+\section{模型目标与输入输出}
+三分类模型\code{posed-three-class-finetune-v2}处理课堂短视频中的人脸观测。系统综合同一目标在多个采样帧中的特征进行分类，有效观测不足时输出未知。学生主动反馈独立统计。
+
+\section{推理结构}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=10mm and 10mm,box/.append style={text width=39mm}]
+\node[box] (v) {输入视频\\核对摘要与解码};
+\node[box,right=of v] (f) {时间位置抽样\\15\%、50\%、85\%};
+\node[box,right=of f] (d) {SCRFD-10G\\检测人脸与质量检查};
+\node[box,below=of d] (c) {裁剪与关联\\同一目标的多帧观测};
+\node[box,left=of c] (b) {迁移学习骨干\\1280维特征};
+\node[box,left=of b] (h) {短片分类头\\三类预测};
+\node[box,below=of b] (r) {结果与质量信息\\有效、未知、分母};
+\draw[arrow] (v)--(f);\draw[arrow] (f)--(d);\draw[arrow] (d)--(c);
+\draw[arrow] (c)--(b);\draw[arrow] (b)--(h);\draw[arrow] (h)|-(r);
+\end{tikzpicture}
+\caption{三分类服务推理流程}
+\end{figure}
+SCRFD定位人脸，分类骨干从裁剪图提取特征，短片分类头组合2至3帧的特征。训练使用预训练视觉骨干，微调骨干末端并训练三分类头。
+
+服务从原视频抽帧，按同一任务内的连续观测关联人脸。分类要求人脸达到48原生像素和至少两个有效取样。输出包括任务内各目标的预测或未知原因、模型版本、三类计数、分类覆盖率和耗时。
+
+\section{数据与切分方法}
+参考标签由人工标注经同意拍摄的短视频。分组开发验证使用90段视频，共五组，每组由五名不同的参与者出演。每轮以一组测试、一组验证及其余三组训练，同一参与者的样本在当轮归入同一个集合。另有305个有效人次仅用于训练。验证集用于选择模型，各测试组的预测汇总后计算准确率。
+
+\section{评测结果}
+按人员分组留出的开发验证共获得320个有效标注人次，其中244个分类正确，准确率为\textbf{76.25\%}。

@@ -1,0 +1,8 @@
+ALTER TABLE user_account ADD COLUMN password_change_required BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE account_audit (
+ id VARCHAR(36) PRIMARY KEY,
+ actor VARCHAR(40) NOT NULL,
+ subject VARCHAR(40) NOT NULL,
+ action VARCHAR(32) NOT NULL,
+ created_at TIMESTAMP(6) NOT NULL
+);

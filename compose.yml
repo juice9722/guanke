@@ -1,0 +1,60 @@
+services:
+  mysql:
+    image: mysql:8.4.4
+    environment:
+      MYSQL_DATABASE: classroom
+      MYSQL_USER: classroom
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  ai:
+    image: classroom-ai:${IMAGE_TAG:-local}
+    build: ./ai
+    environment:
+      AI_TOKEN: ${AI_TOKEN:?Set AI_TOKEN in .env}
+      RTMO_MODEL: /models/rtmo-s.onnx
+      AI_DEVICE: cpu
+      MODEL_REGISTRY: /app/model-registry.json
+    volumes:
+      - ./models:/models:ro
+      - ./docs/model-registry.json:/app/model-registry.json:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+  backend:
+    image: classroom-backend:${IMAGE_TAG:-local}
+    build: ./backend
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DATABASE_URL: jdbc:mysql://mysql:3306/classroom?serverTimezone=UTC
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      TEACHER_PASSWORD: ${TEACHER_PASSWORD:?Set TEACHER_PASSWORD in .env}
+      TEACHER_INVITATION_KEY: ${TEACHER_INVITATION_KEY:-}
+      STUDENT_PASSWORD: ${STUDENT_PASSWORD:?Set STUDENT_PASSWORD in .env}
+      AI_URL: ${AI_URL:-http://ai:8000}
+      AI_TOKEN: ${AI_TOKEN}
+      MEDIA_DIR: /media
+      # Set true in .env once TLS terminates in front of the backend.
+      CLASSROOM_SESSION_COOKIE_SECURE: ${CLASSROOM_SESSION_COOKIE_SECURE:-false}
+    volumes:
+      - media-data:/media
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  mysql-data:
+  media-data:

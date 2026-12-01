@@ -1,0 +1,129 @@
+\chapter{系统设计}
+\section{静态结构：分层与职责}
+Java服务采用MVC及业务服务、持久化分层。控制器负责认证主体和类型化输入的边界转换；业务服务负责权限、状态、幂等与事务；DAO负责关系数据访问。Thymeleaf视图和Android客户端展示已授权的服务端结果。
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=11mm and 11mm,box/.append style={text width=41mm}]
+\node[box] (view) {View\\网页模板／Android};
+\node[box,right=of view] (controller) {Controller\\Web / REST控制器};
+\node[box,right=of controller] (security) {Security\\认证、CSRF、限流};
+\node[box,below=of controller] (service) {Service\\账号、教学、统计、任务};
+\node[box,left=of service] (domain) {Domain / DTO\\业务实体、边界类型};
+\node[box,right=of service] (vision) {AI Client\\契约校验、超时};
+\node[box,below=of service] (dao) {Repository / DAO\\JPA、参数化JDBC};
+\node[box,below=of dao] (database) {MySQL / Flyway\\约束、索引、迁移};
+\draw[arrow] (view)--(controller);
+\draw[arrow] (security)--(controller);
+\draw[arrow] (controller)--(service);
+\draw[arrow] (service)--(domain);
+\draw[arrow] (service)--(vision);
+\draw[arrow] (service)--(dao);
+\draw[arrow] (dao)--(database);
+\end{tikzpicture}
+\caption{MVC及业务分层依赖关系}
+\end{figure}
+
+\begin{table}[H]\centering\caption{核心模块职责}
+\begin{tabularx}{\textwidth}{L{38mm}Y}\toprule
+模块 & 单一职责与边界\\\midrule
+AccountService及账号操作 & 注册、令牌、密码更新与重置；注销流程单独管理媒体与匿名化。\\
+TeachingService & 班级、成员、课堂状态和交互事件；所有写入先检查身份与归属。\\
+\code{CombinedStatisticsService} & 按课程、班级、日期和事件类型汇总教学数据。\\
+TaskService / TaskWorker & 任务提交、状态转换、重试与恢复；执行器只完成已认领任务。\\
+MediaStore / 保留服务 & 有界上传、媒体验证、安全路径；提交后的文件清理及重试。\\
+AiClient / 结果校验器 & HTTP通信、版本与类型检查、数值边界、未知语义和汇总一致性。\\
+Android页面与通知模块 & 屏幕状态、输入验证、会话切换、后台提醒与生命周期管理。\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{静态结构：领域关联}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=14mm and 10mm,box/.append style={text width=37mm}]
+\node[box] (account) {Account\\用户名、角色、凭据版本};
+\node[box,right=of account] (group) {Group\\教师、名称、加入码};
+\node[box,right=of group] (lesson) {Lesson\\状态、主题、时间};
+\node[box,below=of account] (member) {Membership\\班级、用户、有效性};
+\node[box,below=of group] (event) {Event\\类型、代码、父事件};
+\node[box,below=of lesson] (task) {AnalysisTask\\幂等键、状态、结果};
+\draw[arrow] (account)--node[above,font=\scriptsize]{0..*}(group);
+\draw[arrow] (group)--node[above,font=\scriptsize]{1 : 0..*}(lesson);
+\draw[arrow] (account)--(member);
+\draw[arrow] (group)--(member);
+\draw[arrow] (lesson)--(event);
+\draw[arrow] (account)--(event);
+\draw[arrow] (lesson)--(task);
+\end{tikzpicture}
+\caption{核心领域模型；成员关系与所有权是权限判断依据}
+\end{figure}
+
+课堂活动、主动反馈和AI任务共享课堂标识，数据类型与计数分母分别维护。班级负责维护成员关系；组合统计可按教师、班级和课堂限定查询范围。
+
+\section{动态行为：请求与回应}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\name in {0/学生端,3.1/教学控制器,6.3/教学服务,9.5/数据库,12.4/教师端}{
+\node[draw=ink,fill=soft,rounded corners,minimum width=23mm,minimum height=8mm,font=\small] at (\x,0) {\name};
+\draw[dashed,gray] (\x,-.45)--(\x,-6.2);}
+\draw[arrow] (0,-.8)--node[above,font=\scriptsize]{提交请求＋幂等键}(3.1,-.8);
+\draw[arrow] (3.1,-1.4)--node[above,font=\scriptsize]{身份、课堂、输入}(6.3,-1.4);
+\draw[arrow] (6.3,-2)--node[above,font=\scriptsize]{锁定并校验状态}(9.5,-2);
+\draw[arrow] (6.3,-2.6)--node[above,font=\scriptsize]{写入事件、提交事务}(9.5,-2.6);
+\draw[arrow] (6.3,-3.2)--node[above,font=\scriptsize]{返回事件标识与待回应状态}(0,-3.2);
+\draw[arrow] (12.4,-3.8)--node[above,font=\scriptsize]{获取请求／提交回应}(6.3,-3.8);
+\draw[arrow] (6.3,-4.4)--node[above,font=\scriptsize]{唯一回应与幂等校验}(9.5,-4.4);
+\draw[arrow] (6.3,-5)--node[above,font=\scriptsize]{回应成功}(12.4,-5);
+\draw[arrow] (0,-5.6)--node[above,font=\scriptsize]{按游标查询提醒}(6.3,-5.6);
+\draw[arrow] (6.3,-6.1)--node[above,font=\scriptsize]{返回新回应}(0,-6.1);
+\end{tikzpicture}
+\caption{交互时序；事务提交成功后才更新客户端状态}
+\end{figure}
+同一请求键和内容的重试返回已保存事件。同一请求键对应不同内容时返回冲突。回应与学生撤回均先锁定课次，再校验本课堂的请求处于待回应状态。课次锁串行化同时提交的回应和撤回，保留第一个成功提交的状态变更。
+
+学生回复检查时，在课堂写入事务中核验其本轮回复记录。同一请求键重试返回原记录，其他重复提交返回冲突。课堂快照携带学生本人已回复的检查标识，报告按每轮各档回复人数计算比例。通知接口按事件游标返回学生请求或教师回应。教师首次进入应用时可补读尚未回应的请求。
+
+\section{动态行为：课堂与任务状态}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=13mm and 9mm,box/.append style={text width=21mm,minimum height=9mm}]
+\node[box] (ready) {READY};
+\node[box,right=of ready] (live) {LIVE};
+\node[box,right=of live] (end) {ENDED};
+\node[box,right=of end] (archive) {ARCHIVED};
+\node[box,below=of live] (paused) {PAUSED};
+\draw[arrow] (ready)--(live);
+\draw[arrow] (live)--(end);
+\draw[arrow] (end)--(archive);
+\draw[arrow,bend left=20] (live)to(paused);
+\draw[arrow,bend left=20] (paused)to(live);
+\draw[arrow] (paused)--(end);
+\end{tikzpicture}
+\caption{课堂状态机；LIVE或PAUSED均占用同班唯一活动名额}
+\end{figure}
+开课先获取班级锁，再以当前读检查课次及同班状态；数据库生成列唯一索引防止同班存在多个LIVE或PAUSED课次。
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=14mm and 15mm,box/.append style={text width=26mm}]
+\node[box] (pending) {PENDING};
+\node[box,right=of pending] (running) {RUNNING};
+\node[box,right=of running] (success) {SUCCEEDED};
+\node[box,below=of running] (failed) {FAILED};
+\draw[arrow] (pending)--node[above,font=\scriptsize]{认领}(running);
+\draw[arrow] (running)--node[above,font=\scriptsize]{有效结果提交}(success);
+\draw[arrow] (running)--node[right,font=\scriptsize]{异常／超时}(failed);
+\draw[arrow] (failed)-|node[below left,font=\scriptsize]{仍有素材、次数未满}(pending);
+\end{tikzpicture}
+\caption{分析任务状态机}
+\end{figure}
+工作器将任务原子认领为RUNNING后调用视觉服务。只有RUNNING任务可以完成；迟到结果不能覆盖已失败或已恢复的任务。成功结果必须通过契约校验，保存事务成功后再执行原媒体清理。失败任务最多尝试3次，过期或缺失素材不能重新入队。
+
+三分类响应扩展保存在任务结果中。Java 逐项核对类别、有效帧、分值及汇总计数。网页和 Android 从同一份结果展示三类分布和未知数量。覆盖率以可分类观测数除以检测目标总数，三类分布以可分类观测数为分母。任务列表可以切换已完成任务，CSV 采用相同统计口径。
+
+画面标记由浏览器读取本地原素材。分析页面可直接使用本次提交时选择的文件。浏览器核对文件的 SHA-256 摘要与任务摘要，使用保存的采样时间和人脸位置绘制表情符号。原素材沿用任务媒体保留规则。
+
+\section{动态行为：页面与会话生命周期}
+Android将请求绑定当前账号、课堂与界面代次。用户切换课堂、退出登录或进入另一账号后，旧异步结果不再更新新页面。表单字段错误在对应输入处显示，登录失败等全局错误通过可读提醒展示，普通成功操作使用短暂顶部提示。
+
+网页刷新控制器检查页面可见性和编辑状态；隐藏页面暂停，无编辑时才合并新结果。网络失败使用有界退避，恢复后刷新当前筛选范围。输入和通知状态在业务操作成功后更新。
+
+\section{事务与故障边界}
+数据库事务保护账号、教学事件及分析结果。媒体采用“结果先提交、清理后执行”的顺序，并持久化清理状态。清理失败时保留已提交结果，记录重试次数和下一次执行时间。
+
+AI服务单独设置通信令牌、连接及读取超时。响应体大小、字段类型、置信度范围、枚举和分母一致性均在Java边界校验。业务反馈不等待视频推理，视觉服务不可用时人工课堂流程仍可运行。

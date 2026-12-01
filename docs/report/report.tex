@@ -1,0 +1,67 @@
+\documentclass[UTF8,fontset=fandol,zihao=-4,oneside,openany]{ctexbook}
+\usepackage[a4paper,left=25mm,right=25mm,top=23mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{graphicx,booktabs,longtable,array,tabularx,enumitem,xcolor,amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[unicode,breaklinks,colorlinks=true,linkcolor=black,urlcolor=teal!65!black]{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{203B35}
+\definecolor{soft}{HTML}{EDF3EF}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.22}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=2em,topsep=4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\evidence}{\path{docs/evidence/acceptance/README.md}}
+\newcommand{\req}[2]{\subsection{#1\quad #2}}
+\tikzset{box/.style={draw=ink,rounded corners=3pt,fill=soft,align=center,text width=35mm,minimum height=12mm,font=\small},arrow/.style={-{Latex[length=2mm]},thick,draw=ink},note/.style={align=center,font=\footnotesize}}
+\ctexset{chapter={format=\Large\bfseries\color{ink},beforeskip=8pt,afterskip=18pt},section={format=\large\bfseries\color{ink},beforeskip=14pt,afterskip=7pt},subsection={format=\normalsize\bfseries,beforeskip=10pt,afterskip=4pt}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 观课项目文档}
+\fancyhead[R]{\small 软件工程实践}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small 观课项目文档}\fancyhead[R]{\small 软件工程实践}\fancyfoot[C]{\small\thepage}}
+\setcounter{tocdepth}{1}
+\hypersetup{pdftitle={观课项目文档},pdfsubject={需求、设计、实现、测试与使用部署说明}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{23mm}
+{\Large 软件工程实践\par}
+\vspace{25mm}
+{\fontsize{38}{46}\selectfont\bfseries\color{ink}观课\par}
+\vspace{9mm}
+{\LARGE 表情符号课堂情绪检查器系统\par}
+\vspace{14mm}
+{\Huge\bfseries 项目文档\par}
+\vspace{12mm}
+{\large 需求规格 · 系统设计 · 测试验证 · 使用与部署\par}
+\vfill
+{\normalsize 交付版本：Android 0.4.39\par}
+\vspace{5mm}
+{\normalsize 2026年11月\par}
+\vspace{15mm}
+\end{titlepage}
+\frontmatter
+\hypersetup{pageanchor=true}
+{\linespread{1.0}\selectfont\tableofcontents}
+\mainmatter
+\input{chapters/nonfunctional}
+\input{chapters/overview}
+\input{chapters/requirements}
+\input{chapters/design}
+\input{chapters/data-api}
+\input{chapters/ai}
+\input{chapters/testing}
+\input{chapters/operations}
+\end{document}

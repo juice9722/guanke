@@ -1,0 +1,110 @@
+\chapter{数据库与接口}
+\section{关系模型}
+数据库以账号、教学组织、交互事件和分析任务四组实体组成。主键稳定标识记录，外键维护引用关系，业务唯一索引承担并发一致性。Flyway按版本顺序执行迁移；已执行迁移保留原文，以支持已部署数据库连续升级。
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=13mm and 12mm,box/.append style={text width=38mm,font=\footnotesize}]
+\node[box] (u) {user\_account\\PK username};
+\node[box,right=of u] (g) {teaching\_group\\PK id / owner\_name};
+\node[box,right=of g] (l) {teaching\_lesson\\PK classroom\_id / group\_id};
+\node[box,below=of u] (m) {teaching\_member\\PK group\_id, username};
+\node[box,below=of g] (e) {teaching\_event\\PK id / classroom\_id};
+\node[box,below=of l] (a) {analysis\_task\\PK id / classroom\_id};
+\node[box,below=of m] (c) {teaching\_course\\PK id / owner\_name};
+\node[box,below=of e] (cl) {course\_lesson\\PK classroom\_id / course\_id};
+\draw[arrow] (u)--node[above,font=\scriptsize]{1:N}(g);
+\draw[arrow] (g)--node[above,font=\scriptsize]{1:N}(l);
+\draw[arrow] (u)--(m);
+\draw[arrow] (g)--(m);
+\draw[arrow] (l)--(e);
+\draw[arrow] (l)--(a);
+\draw[arrow] (u.west)--++(-5mm,0)|-(c.west);
+\draw[arrow] (c)--(cl);
+\draw[arrow] (l.west)--++(-6mm,0)|-(cl.east);
+\end{tikzpicture}
+\caption{主要实体关系；同一课堂连接业务反馈与视觉分析}
+\end{figure}
+
+\section{数据字典}
+\begin{longtable}{L{36mm}L{39mm}L{69mm}}
+\caption{核心数据表}\\\toprule 表 & 关键字段 & 含义与约束\\\midrule\endfirsthead
+\toprule 表 & 关键字段 & 含义与约束\\\midrule\endhead
+\code{user_account} & username、password\_hash、role、real\_name、credential\_version & 用户名主键40字符；BCrypt散列；角色枚举；凭据版本用于撤销旧会话。\\
+\code{access_token} & digest、username、expires\_at & 令牌摘要主键，关联账号，记录到期时间。\\
+\code{registration_code} & digest、target\_role、expires\_at、issued\_by & 保存邀请码摘要、目标角色、有效期、签发人和核销或撤销状态。\\
+\code{teaching_group} & id、name、owner\_name、join\_code、joining\_open & 班级标识；名称1–100字符；12字符唯一加入码；加入开关。\\
+\code{teaching_member} & group\_id、username、active & 班级与用户名联合主键；记录成员是否有效，不允许重复加入行。\\
+\code{classroom} & id、name、expected\_students & 课堂基础信息，关联课次、反馈和任务。\\
+\code{teaching_lesson} & classroom\_id、group\_id、state、topic & 课堂主键；关联所属班级；状态枚举；活动班级生成列唯一索引。\\
+\code{teaching_event} & id、classroom\_id、author\_name、kind、code、note、parent\_id、request\_key & 统一存储感受、请求、回应、检查和回复。请求键在课堂和作者内唯一。回复关联同一课堂中的检查，每名学生每轮仅新增一次。\\
+\code{analysis_task} & id、request\_key、content\_hash、media\_path、status、attempts、result\_json、version & 课堂与请求键联合唯一；内容摘要检查重复提交；JSON保存经验证结果；版本保护并发状态。\\
+\code{task_media_policy} & task\_id、state、delete\_after、attempts、next\_attempt\_at & 新上传任务的保留及清理计划；失败期限和清理退避持久化。\\
+\code{teaching_course} & id、name、owner\_name & 组合统计可读取已有的课程分类。\\
+\code{course_lesson} & classroom\_id、course\_id & 组合统计通过这张表按课程筛选课堂。\\
+\code{account_closure} & id、username、state、attempts & 注销进度与重试；身份清理和文件清理均完成后才结束。\\
+\code{erased_teaching_count} & classroom\_id、kind、code、bucket\_at、total & 不含个人身份的聚合计数，用于注销后保持统计。\\
+\code{closure_media_cleanup} & closure\_id、media\_path、state、next\_attempt & 注销产生的文件清理队列。\\\bottomrule
+\end{longtable}
+兼容表保存已有反馈和课堂归属，读取时执行教师所有权校验。停用和注销是不同状态：停用阻止访问；注销执行资料删除与匿名化。
+
+\section{索引和一致性}
+事件按课堂、时间和顺序查询，任务按状态与创建时间认领，组合统计按日期及教学范围筛选。索引服务于这些实际查询。事件幂等约束、任务幂等约束和成员联合主键用于防重，不依靠客户端按钮禁用保证一致性。
+
+课堂状态使用活动班级生成列：当课次为LIVE或PAUSED时取班级标识，否则为空；唯一索引禁止同班多个活动课次。账号与教学写入按一致锁顺序执行，避免重复匿名汇总或并发超员。
+
+\section{接口约定}
+Android使用\code{/api} JSON接口和显式认证凭据；网页使用会话及受CSRF保护的\code{/ui}接口。多数教学资源在两个前缀下保持相同业务语义。时间采用带时区的传输表示，日期筛选按上海时区统一计算。
+
+\begin{table}[H]\centering\caption{返回状态约定}
+\begin{tabularx}{\textwidth}{L{23mm}Y}\toprule
+状态 & 含义\\\midrule
+200 / 201 & 操作完成，返回资源或结果。\\
+400 & 字段、枚举、媒体或范围不合法。\\
+401 / 403 & 未认证／认证失效；或已认证但无资源权限。\\
+409 & 幂等键内容冲突、已回应、状态或版本冲突。\\
+413 / 429 & 请求过大；或频率、并发、任务容量限制。\\
+5xx & 服务异常；界面显示可理解的失败与重试提示。\\\bottomrule
+\end{tabularx}\end{table}
+用户界面不直接展示HTTP响应JSON、堆栈或编码内部细节。字段错误定位到输入框，全局失败显示短而清楚的提醒；日志保留诊断信息并避免记录密码和令牌。
+
+\section{主要API}
+以下表格列出验收时使用的核心接口。完整参数、结构及响应模式见\path{docs/api/backend-openapi.json}；AI结果模式见\path{docs/api/vision-result.schema.json}。
+\begin{longtable}{L{24mm}L{71mm}L{49mm}}
+\caption{核心业务接口}\\\toprule 方法 & 路径 & 业务及权限\\\midrule\endfirsthead
+\toprule 方法 & 路径 & 业务及权限\\\midrule\endhead
+POST & \path{/api/auth/register} & 学生注册；校验用户名与密码。\\
+POST & \path{/api/auth/validate-teacher-invitation} & 预检邀请码的角色和有效状态，成功注册后核销。\\
+POST & \path{/api/auth/register-teacher} & 使用有效许可注册教师。\\
+POST & \path{/api/auth/login} & 认证并返回令牌与角色。\\
+POST & \path{/api/auth/logout} & 撤销当前设备令牌。\\
+POST & \path{/api/me/password/verify} & 验证当前用户密码。\\
+POST & \path{/api/me/password} & 修改密码并撤销旧凭据。\\
+POST & \path{/api/me/closure} & 申请注销本人账号。\\
+GET/POST & \path{/api/teaching/groups} & 查询可见班级／教师创建班级。\\
+POST & \path{/api/teaching/join} & 学生按加入码加入。\\
+POST & \path{/api/teaching/groups/{id}/name} & 所有者重命名班级。\\
+POST & \path{/api/teaching/groups/{id}/joining} & 所有者修改加入开关。\\
+GET/POST & \path{/api/teaching/groups/{id}/lessons} & 查询课堂／教师创建课堂。\\
+POST & \path{/api/teaching/lessons/{id}/state} & 教师执行状态转换。\\
+GET & \path{/api/teaching/lessons/{id}} & 返回按角色裁剪的课堂快照。\\
+POST & \path{/api/teaching/lessons/{id}/events} & 提交类型化事件与请求键。\\
+GET & \path{/api/teaching/lessons/{id}/report} & 教师查看授权课堂报告。\\
+GET & \path{/api/teaching/notifications} & 按事件游标获取新提醒，教师首次读取可补读待回应请求。\\
+POST & \path{/api/classrooms/{id}/tasks} & 教师上传multipart媒体，创建异步任务。\\
+GET & \path{/api/tasks/{id}} & 查询有权访问的任务及结果。\\
+POST & \path{/api/tasks/{id}/retry} & 在次数、保留期及容量范围内重试。\\
+GET & \path{/ui/combined-statistics/courses} & 读取当前账号可见的课程分类。\\
+GET & \path{/ui/combined-statistics/groups} & 读取当前账号可见的班级。\\
+GET & \path{/ui/combined-statistics} & 按班级、课堂、日期和事件类型获取组合统计；管理员可选任课教师。\\
+GET & \path{/ui/combined-statistics/export} & 导出相同筛选范围的CSV。\\
+POST & \path{/api/users/{username}/password-reset} & 管理员重新认证后重置密码。\\\bottomrule
+\end{longtable}
+
+\section{AI结果契约}
+分析结果必须包含受支持的模式版本、观测列表及汇总对象。校验内容包括必填字段、数组和对象类型、有限数值、置信度范围、类别枚举及有效与未知数量的一致性。空观测是可表达的无可用样本结果，错误类型或缺失必要语义则属于契约失败。
+
+三分类结果位于\code{three_class_analysis}扩展中。\code{tracks}逐项保存任务内临时编号、人脸边界框、有效帧数、类别和分值；未知轨迹保存原因，分值为null。\code{summary}保存总轨迹数、有效分类数、未知数、覆盖率和四项计数。Java验证每项计数与轨迹相符、类别分值在0至1之间且和为1、有效分类至少包含两个真实帧。
+
+分类分布以有效分类数为分母，分母为0时比例为null。分类覆盖率以总轨迹数为分母：全部未知但存在轨迹时覆盖率为0，无轨迹时为null。未知数量始终保留。模型分值用于类别排序；临时编号用于本任务内的轨迹关联。
+
+三分类任务不产生的普通视觉字段保持null，历史视觉结果仍按原模式读取。有效结果完成校验并保存后，执行输入文件清理。

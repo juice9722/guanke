@@ -1,0 +1,6 @@
+services:
+  backend:
+    environment:
+      CLASSROOM_SESSION_COOKIE_SECURE: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REDIRECT_CONTEXT_ROOT: "false"

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>注册 · 观课</title>
+  <link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-shell"><main class="auth-page">
+  <div th:replace="~{fragments/auth-brand :: brand}"></div>
+  <p th:if="${error}" th:text="${error}" role="alert"></p>
+
+  <section th:if="${stage == 'INVITATION'}">
+    <h1>验证邀请码</h1>
+    <form th:action="@{/register/teacher-invitation}" method="post">
+      <label>教师邀请码<input id="invitation" name="invitation" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="256" required placeholder="请输入或粘贴邀请码"></label>
+      <button>验证并继续</button>
+    </form>
+  </section>
+
+  <section th:if="${stage == 'ACCOUNT'}">
+    <h1>注册账号</h1>
+    <form data-password-feedback th:action="@{/register/account}" method="post">
+      <label>登录账号<input id="chosen-username" name="username" autocomplete="username" minlength="3" maxlength="40" required pattern="[a-z0-9][a-z0-9_.\-]{2,39}" th:value="${enteredUsername}" placeholder="请输入登录账号"></label>
+      <p id="username-availability" role="status"></p><div id="username-suggestions"></div>
+      <label>真实姓名<input name="realName" autocomplete="name" maxlength="40" required th:value="${enteredRealName}"></label>
+      <label>密码<input data-password-primary name="password" type="password" autocomplete="new-password" minlength="8" maxlength="16" required placeholder="请设置密码"></label>
+      <ul class="field-rules"><li>8–16位数字、字母或符号</li><li>至少包含其中两类</li></ul>
+      <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="16" required placeholder="请再次输入密码"></label>
+      <button>完成注册</button>
+    </form>
+  </section>
+
+  <section th:if="${stage == 'ADMIN_INVITATION'}">
+    <h1>验证管理员注册码</h1>
+    <form th:action="@{/admin/register/invitation}" method="post">
+      <label>管理员注册码<input id="invitation" name="invitation" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256" required placeholder="请输入管理员注册码"></label>
+      <button>验证并继续</button>
+    </form>
+  </section>
+
+  <section th:if="${stage == 'ADMIN_ACCOUNT'}">
+    <h1>注册管理员账号</h1>
+    <form data-password-feedback th:action="@{/admin/register/account}" method="post">
+      <label>用户名<input name="username" autocomplete="username" minlength="3" maxlength="40" required pattern="[a-z0-9][a-z0-9_.\-]{2,39}" placeholder="请输入用户名"></label>
+      <label>密码<input data-password-primary name="password" type="password" autocomplete="new-password" minlength="8" maxlength="16" required placeholder="请设置密码"></label>
+      <ul class="field-rules"><li>8–16位数字、字母或符号</li><li>至少包含其中两类</li></ul>
+      <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="16" required placeholder="请再次输入密码"></label>
+      <button>完成注册</button>
+    </form>
+  </section>
+
+  <section th:if="${stage == 'SUCCESS'}">
+    <h1>注册成功</h1><p>请保存你的登录账号，登录时填写此账号。</p>
+    <p class="registration-account" th:text="${loginAccount}"></p>
+  </section>
+  <div class="auth-links">
+    <a th:href="${stage == 'ADMIN_INVITATION' or stage == 'ADMIN_ACCOUNT'} ? '/admin/login' : '/login'">返回登录</a>
+  </div>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</main><script src="/password-feedback.js"></script><script src="/register-name.js"></script><script src="/auth-tools.js"></script></body></html>

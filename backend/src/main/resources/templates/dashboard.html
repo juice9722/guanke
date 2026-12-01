@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+<title>AI 视觉观测 · 观课</title><link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/workspace.css"></head>
+<body class="app-shell"><aside th:replace="~{fragments/navigation :: rail('analysis', 'teacher')}"></aside><main class="workspace">
+<h1 class="sr-only">AI 视觉观测</h1>
+<section class="scope-toolbar selection"><div><label class="form-label" for="group">班级</label><select class="form-select" id="group" disabled><option value="">正在读取班级…</option></select></div><div><label class="form-label" for="room">课堂</label><select class="form-select" id="room" disabled><option value="">请选择课堂</option></select></div><span id="connection" class="sync-time" aria-live="polite"></span></section>
+<p id="message" class="notice error" role="status" hidden></p>
+<p id="scope-empty" class="scope-empty" role="status" hidden></p>
+<div class="analysis-composer">
+<section class="upload-station" aria-labelledby="upload-title"><div class="upload-mark" aria-hidden="true">↥</div><h2 id="upload-title">上传分析素材</h2><form id="upload"><label class="file-label" for="file"><span id="file-label">选择文件</span><input id="file" type="file" disabled accept="image/jpeg,image/png,video/mp4" required></label><button type="submit" class="btn btn-primary" hidden>提交分析</button></form><small>JPG/PNG ≤20 MB<br>MP4 ≤100 MB、60 秒</small></section>
+<section id="analysis-result" class="result-surface" aria-labelledby="result-title" tabindex="-1">
+  <div class="section-head"><h2 id="result-title">分析结果</h2><span id="result-id" class="muted"></span></div>
+  <p id="result-state" role="status">正在读取任务…</p>
+  <div id="result-metrics" class="inline-metrics" hidden><div><span id="rate-label">有效分类</span><strong id="rate">—</strong></div><div><span id="coverage-label">分类覆盖率</span><strong id="coverage">—</strong></div><div id="unknown-metric" hidden><span>无法判断</span><strong id="unknown-count">—</strong></div></div>
+  <section id="classification-distribution" class="classification-distribution" aria-labelledby="classification-distribution-title" hidden>
+    <h3 id="classification-distribution-title">分类分布</h3>
+    <div class="classification-distribution-layout">
+      <div id="classification-pie" class="classification-pie" aria-hidden="true" hidden></div>
+      <p id="classification-empty" class="muted" hidden>暂无有效分类</p>
+      <ul id="classification-counts" class="classification-counts" aria-label="各类数量"></ul>
+    </div>
+  </section>
+  <div id="heatmap" class="chart" role="img" aria-label="课堂区域投入等级热力图" hidden></div>
+  <section id="result-preview" class="result-preview" aria-labelledby="preview-title" hidden>
+    <div class="section-head"><h3 id="preview-title">画面标记</h3><button id="choose-preview" class="btn btn-outline-primary" type="button">选择原素材</button><input id="preview-file" type="file" accept="image/jpeg,image/png,video/mp4" hidden></div>
+    <p id="preview-status" class="muted" role="status"></p>
+    <canvas id="preview-canvas" aria-label="分析画面及分类标记" role="img" hidden></canvas>
+  </section>
+  <details id="classification-fold" hidden><summary>查看分类明细</summary><div id="classification-details" class="table-wrap"></div></details>
+</section>
+</div>
+<section class="task-ledger" aria-labelledby="task-title"><div class="section-head"><h2 id="task-title">分析任务 <span id="task-count" class="count-badge">0</span></h2><span class="muted">最近100项</span></div><div class="table-wrap"><table class="table"><thead><tr><th scope="col">任务</th><th scope="col">提交时间</th><th scope="col">状态</th><th scope="col">执行次数</th><th scope="col">结果 / 操作</th></tr></thead><tbody id="tasks"><tr><td colspan="5" class="empty">正在读取任务…</td></tr></tbody></table></div></section>
+<div class="report-export"><a id="export" class="btn btn-outline-primary" hidden title="任务状态、AI 分类计数与原始 Emoji 记录">导出原始数据 CSV</a></div>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</main><script src="/classroom-scope.js"></script><script src="/scope-select.js"></script><script src="/request-deadline.js"></script><script src="/statistics-shared.js"></script><script src="/three-class-view.js"></script><script src="/analysis-preview.js"></script><script src="/dashboard.js"></script></body></html>

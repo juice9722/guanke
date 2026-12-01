@@ -1,0 +1,97 @@
+{
+  "rtmo": {
+    "repository": "https://github.com/open-mmlab/mmpose",
+    "checkpoint": "rtmo-s_8xb32-600e_body7-640x640-dac2bf74_20231211",
+    "runtime": "rtmlib==0.0.13 / onnxruntime==1.22.0",
+    "status": "CPU and RTX 4070 CUDA single-image inference verified; classroom and sustained benchmark pending",
+    "sha256": "d0703d40d19f3921da51ae725402d5fdae4d2478c7442072d3101bd396f370d8"
+  },
+  "libreface": {
+    "repository": "https://github.com/ihp-lab/LibreFace",
+    "commit": "b98b2598f2ef14979f17a71b8fd280326d4d9748",
+    "license": "USC Research License; see upstream LICENSE.rst",
+    "status": "Windows and Linux CPU real AU/FER inference passed; Java persisted task chain passed; classroom accuracy unverified",
+    "modifications": [
+      "Persistent model instances",
+      "Per-person face crops",
+      "Affine alignment",
+      "PnP angle units and principal-point correction",
+      "Unknown quality state",
+      "Disable overwritten ImageNet initializers while retaining strict checkpoint loading",
+      "POSIX paths for upstream downloader",
+      "Camera x-right y-down z-away pose convention with regression tests"
+    ],
+    "weights": [
+      {
+        "path": "AU_Recognition/weights/combined_resnet.pt",
+        "drive_id": "1CbnBr8OBt8Wb73sL1ENcrtrWAFWSSRv0",
+        "sha256": "d7d11d9f029afef0d36306f91f5e67fd20531390864ab014e08683dbaca3954b",
+        "size": 45331821
+      },
+      {
+        "path": "Facial_Expression_Recognition/weights/repvgg.pt",
+        "drive_id": "1yPBUjPhkwcIkRLt47-JJRLRD7rCwPIVU",
+        "sha256": "bcf48160b13b881ea9a7a67080b2d0177b1ce0a1ea4845ca74c24eeb728e6b2d",
+        "size": 38981947
+      }
+    ]
+  },
+  "learning_state": {
+    "feature_schema": "face-window-v1",
+    "estimator": "StandardScaler plus per-target LogisticRegression",
+    "status": "DAiSEE capped public benchmark trained and evaluated; experimental only, not classroom validated",
+    "version": "logreg-c6a2b6aa515b",
+    "sha256": "2bc8868ee56ab7e757eeff2a1928de2d045f7c8f473f3e0bdea614d1d723ed5d",
+    "protocol": "daisee-subject-capped-v1",
+    "classroom_validated": false,
+    "artifact": "models/learning-model.json (outside Git)",
+    "role": "Existing face-window-v1 service compatibility; not the submitted three-class demo model"
+  },
+  "face_detector": {
+    "source": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip",
+    "member": "det_10g.onnx",
+    "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+    "license": "pretrained non-commercial research; repository MIT; SCRFD directory Apache-2.0",
+    "bytes": 16923827,
+    "status": "Used by the deployed three-class service and local demo for face detection; no identity recognition"
+  },
+  "feature_backbone": {
+    "source": "https://github.com/sb-ai-lab/EmotiEffLib",
+    "commit": "520a051c64cd191521e5934655314e769a319684",
+    "license": "Apache-2.0 code; see docs/licenses/EmotiEffLib-Apache-2.0.txt",
+    "pretrained_origin": {
+      "name": "enet_b0_8_best_afew",
+      "revision": "520a051c64cd191521e5934655314e769a319684",
+      "url": "https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/520a051c64cd191521e5934655314e769a319684/models/affectnet_emotions/onnx/enet_b0_8_best_afew.onnx",
+      "size": 16039595,
+      "git_blob_sha1": "d87faf71e8756d68c701ffd88b4cde4be460f57d",
+      "sha256": "7aa2ea31c1311f4f8aa9d3fdb085d418dd4e7a48c4b9ed41df8c044f91d0213f",
+      "verified": true
+    },
+    "role": "B0 feature initialization for three-class fine-tuning; optional service compatibility retains its original separate schema"
+  },
+  "three_class_model": {
+    "version": "posed-three-class-finetune-v2",
+    "source": "project-trained limited-backbone transfer learning",
+    "classes": [
+      "engaged",
+      "confused",
+      "bored"
+    ],
+    "scope": "consented scripted demonstration; local and public HTTPS service deployed; no independent real-classroom accuracy claim",
+    "backbone_trainable_parameters": "eight explicitly allowed final-layer tensors; BatchNorm frozen",
+    "head": "LayerNorm(1280)+Linear(3)",
+    "head_sha256": "eed85596da0d8798044005c3cc87ee33cb89829ccdd3493bf1b76291209f63f2",
+    "backbone_sha256": "af647df33dc7fdd384cd94913508354846091c64cf5aac7753b437bea9ed0f3c",
+    "artifact_location": "private data: finetune-v2/seed-42/fold-1/F (outside Git)",
+    "demo_test_group": "G05",
+    "minimum_native_face_pixels": 48,
+    "minimum_valid_frames": 2,
+    "overall_evaluation": "five-group development evaluation, 244/320, accuracy 0.7625, macro-F1 0.7146435387161717",
+    "fresh_independent_acceptance": false,
+    "production_enabled": true,
+    "evidence": "docs/evidence/acceptance/ai/validation-summary.json",
+    "entrypoint": "ai/classroom_ai/app.py (AI_PIPELINE=posed-three-class)",
+    "deployment_evidence": "docs/evidence/acceptance/cloud/final-cloud-verification.json"
+  }
+}

@@ -1,0 +1,54 @@
+\chapter{产品概述与范围}
+\section{产品目标}
+观课面向课堂中的学生、教师和系统管理员，支持学生主动表达课堂感受与讲解需求，帮助教师查看反馈、回应问题并回顾课堂变化。Android提供课堂参与入口，网页提供教学管理、统计和分析入口，Java后端统一执行业务规则与权限检查，Python完成视频视觉处理。
+
+学生在课堂上从三项感受中选择并提交主动反馈。AI服务分析上传的视频，输出三类预测及质量信息。报告分别展示两类数据及其来源。
+
+\section{角色及权限}
+\begin{table}[H]\centering
+\caption{角色与主要职责}
+\begin{tabularx}{\textwidth}{L{20mm}YY}\toprule
+角色 & 主要操作 & 访问范围\\\midrule
+学生 & 注册登录、加入班级、提交感受和请求、查看教师回应、管理自己的账号 & 自己加入的班级及自己的交互记录\\
+教师 & 邀请验证后注册、创建和管理班级与课堂、回应请求、发起理解检查、查看统计和分析 & 自己创建的班级、课堂及相应记录\\
+管理员 & 独立登录、账号状态管理、身份核实后重置密码、查询组合统计 & 账号维护与全局统计\\\bottomrule
+\end{tabularx}
+\end{table}
+同一Android应用按登录角色提供学生或教师界面。管理员使用独立的网页后台。
+
+\section{交付组成}
+\begin{table}[H]\centering
+\caption{交付边界}
+\begin{tabularx}{\textwidth}{L{30mm}Y}\toprule
+组成 & 交付内容\\\midrule
+Android应用 & Java实现的正式APK，版本0.4.39，提供课堂互动、账号管理、消息提醒、AI结果查看与应用内检查更新。\\
+网页与Java服务 & Spring MVC教学工作台、管理员页面、组合统计、账号和任务接口。\\
+数据库 & 关系数据模型、Flyway迁移、索引与一致性约束、备份恢复说明。\\
+三分类AI服务 & 视频推理服务、人脸检测权重、项目训练的三分类权重。\\
+项目资料 & 提交包顶层包含项目文档、结题报告、源码 ZIP、Android 安装包、Demo 视频和提交说明。\\\bottomrule
+\end{tabularx}
+\end{table}
+教师上传视频后，Python服务提取人脸观测并进行分类，Java服务校验并保存结果。网页提供分类汇总和明细，Android提供分类汇总和覆盖率。
+
+\section{系统上下文}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=12mm and 14mm]
+\node[box] (phone) {学生／教师\\Android};
+\node[box,right=of phone] (java) {Java业务服务\\认证、教学、任务};
+\node[box,right=of java] (db) {MySQL\\业务与结果存储};
+\node[box,below=of phone] (web) {教师／管理员\\Web浏览器};
+\node[box,below=of java] (ai) {Python三分类服务\\检测、推理、未知处理};
+\node[box,below=of db] (model) {外置模型文件\\骨干、分类头、摘要};
+\draw[arrow] (phone)--(java);
+\draw[arrow] (web)--(java);
+\draw[arrow] (java)--(db);
+\draw[arrow] (java)--(ai);
+\draw[arrow] (model)--(ai);
+\end{tikzpicture}
+\caption{产品组件与使用入口；AI结果经Java业务边界统一保存和授权展示}
+\end{figure}
+
+\section{术语与统计对象}
+班级是教师管理的一组学生；课堂是班级下的一次教学活动，与课次同义。组合统计可按班级和实际课堂筛选。感受是学生的主动反馈，请求是学生希望教师采取的讲解动作，回应是教师对请求的处理。
+
+AI观测是某帧内被检测、裁剪并通过质量判定的面部样本。轨迹用于短视频中关联同一画面位置的连续观测，只在本任务内有效。“未知”表示有效观测不足或质量不合格，在结果中单独计数。

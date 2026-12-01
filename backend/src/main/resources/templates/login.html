@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · 观课</title>
+  <link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-shell" th:classappend="${admin != true} ? 'classroom-login-shell' : ''"><main class="auth-page">
+  <div th:replace="~{fragments/auth-brand :: brand}"></div>
+  <h1 th:text="${admin == true} ? '管理员后台登录' : '登录'">登录</h1>
+  <p th:if="${param.error}" role="alert">账号或密码错误，请重新输入。</p>
+  <p th:if="${param['role-error']}" role="alert" th:text="${admin == true} ? '这不是管理员账号，请使用普通登录入口。' : '管理员账号请从独立管理入口登录。'">登录入口与账号角色不一致。</p>
+  <p th:if="${param.expired}" role="status">登录已失效，请重新登录。</p>
+  <p th:if="${param['password-changed']}" role="status">密码已修改，请重新登录。</p>
+  <p th:if="${param.registered}" role="status">注册成功，请登录。</p>
+  <p th:if="${param['closure-requested']}" role="status">注销已受理，账号已停止使用，资料正在清理。</p>
+  <form th:action="@{/login}" method="post">
+    <input type="hidden" name="entry" th:value="${admin == true} ? 'admin' : 'classroom'">
+    <label>登录账号<input name="username" autocomplete="username" required maxlength="40" placeholder="请输入登录账号"></label>
+    <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="64" placeholder="请输入密码"></label>
+    <button th:text="${admin == true} ? '进入管理后台' : '登录'">登录</button>
+  </form>
+  <div class="auth-links" th:if="${admin != true}">
+    <a class="button secondary" href="/register">注册账号</a>
+    <a href="/admin/login">系统管理员入口</a>
+  </div>
+  <div class="auth-links" th:if="${admin == true}">
+    <a class="button secondary" href="/admin/register">使用管理员注册码注册</a>
+    <a href="/login">返回教师登录</a>
+  </div>
+  <details class="password-help" id="password-help">
+    <summary>忘记密码</summary>
+    <div class="password-help-content">
+      <p th:text="${admin == true} ? '请联系系统维护人员，核实身份后恢复管理员账号。' : '请联系管理员，核实身份后重置密码。'">请联系管理员，核实身份后重置密码。</p>
+      <div class="contact-actions" th:if="${!#strings.isEmpty(supportEmail)}">
+        <a id="support-email" th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}"></a>
+        <button class="secondary" type="button" data-copy-support>复制邮箱</button>
+      </div>
+      <p class="auth-feedback" data-contact-status role="status"></p>
+    </div>
+  </details>
+  <th:block th:if="${admin == true}">
+    <footer th:replace="~{fragments/filing :: website}"></footer>
+  </th:block>
+</main>
+<div class="classroom-login-footer" th:if="${admin != true}">
+  <a class="android-download" href="/downloads/guanke.apk">下载 Android 版</a>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</div>
+<script src="/closure-status.js"></script><script src="/auth-tools.js"></script></body></html>

@@ -1,0 +1,20 @@
+{
+  "model": "posed-three-class-finetune-v2",
+  "classes": [
+    "engaged",
+    "confused",
+    "bored"
+  ],
+  "evaluation": "five-group held-out development evaluation; not fresh independent acceptance",
+  "usable_person_clips": 320,
+  "labelled_person_clips": 323,
+  "correct": 244,
+  "accuracy": 0.7625,
+  "macro_f1": 0.7146435387161717,
+  "confused_recall": 0.5,
+  "scope": "model evaluation on the labelled development set",
+  "demo_is_selected": true,
+  "collective_ground_truth": false,
+  "provenance_sha256": "bcc64c67e14b594d74a5880193d8bffc96957fd0189aa1839904af0806be61fc"
+}
+

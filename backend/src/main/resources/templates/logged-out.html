@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>已退出登录 · 观课</title>
+  <link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-shell"><main class="auth-page logout-page">
+  <div th:replace="~{fragments/auth-brand :: brand}"></div>
+  <h1>已退出登录</h1>
+  <div class="auth-links"><a class="button" th:href="${admin == true} ? '/admin/login' : '/login'">重新登录</a></div>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</main></body></html>

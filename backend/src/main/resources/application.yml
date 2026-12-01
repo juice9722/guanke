@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: classroom
+  datasource:
+    url: ${DATABASE_URL:jdbc:mysql://localhost:3306/classroom?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    username: ${DATABASE_USER:classroom}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  task:
+    scheduling:
+      pool:
+        size: 2
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 101MB
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    min-response-size: 2KB
+    # Only compress public asset formats; HTML and JSON may contain session-specific values.
+    mime-types: application/javascript,text/javascript,text/css,image/svg+xml
+  error:
+    include-message: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        # Turn on together with TLS termination; plain HTTP deployments (local, compose) keep it off.
+        secure: ${CLASSROOM_SESSION_COOKIE_SECURE:false}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  teacher-invitation-key: ${TEACHER_INVITATION_KEY:}
+  support-email: ${CLASSROOM_SUPPORT_EMAIL:yunyunj2@163.com}
+  teacher-password: ${TEACHER_PASSWORD}
+  student-password: ${STUDENT_PASSWORD}
+  ai-url: ${AI_URL:http://localhost:8000}
+  ai-token: ${AI_TOKEN}
+  media-dir: ${MEDIA_DIR:./data/media}
+  worker-enabled: ${WORKER_ENABLED:true}
+  ai-timeout-seconds: 120
+  lease-seconds: 180
+  max-pending-tasks: 100

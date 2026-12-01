@@ -1,0 +1,837 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vision result 1.0 with frozen three-class analysis and legacy result compatibility",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "observations",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "observations": {
+      "type": "array",
+      "maxItems": 7200,
+      "items": {
+        "$ref": "#/$defs/vision_observation"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "visible_observations",
+        "valid_observations",
+        "head_up_rate",
+        "coverage"
+      ],
+      "properties": {
+        "visible_observations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7200
+        },
+        "valid_observations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7200
+        },
+        "head_up_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "description": "Counts and rates must agree with observations. valid_observations counts non-null calibrated head_up values; no denominator means null."
+    },
+    "expression_analysis": {
+      "type": "object",
+      "required": [
+        "scope",
+        "status",
+        "model_version",
+        "score_calibrated",
+        "student_identity",
+        "observations",
+        "summary"
+      ],
+      "properties": {
+        "scope": {
+          "const": "DETECTED_FACE_OBSERVATIONS"
+        },
+        "status": {
+          "const": "EXPERIMENTAL"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "score_calibrated": {
+          "const": false
+        },
+        "student_identity": {
+          "const": false
+        },
+        "prediction_policy": {
+          "type": "object",
+          "required": [
+            "name",
+            "minimum_native_face_pixels",
+            "minimum_score",
+            "minimum_margin",
+            "calibrated"
+          ],
+          "properties": {
+            "name": {
+              "const": "near-v1"
+            },
+            "minimum_native_face_pixels": {
+              "type": "integer",
+              "minimum": 32,
+              "maximum": 128
+            },
+            "minimum_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minimum_margin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "calibrated": {
+              "const": false
+            }
+          }
+        },
+        "observations": {
+          "type": "array",
+          "maxItems": 7200,
+          "items": {
+            "$ref": "#/$defs/face"
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "detected_face_observations",
+            "classified_face_observations",
+            "coverage",
+            "counts"
+          ],
+          "properties": {
+            "detected_face_observations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7200
+            },
+            "classified_face_observations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7200
+            },
+            "coverage": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "counts": {
+              "$ref": "#/$defs/counts"
+            }
+          },
+          "if": {
+            "properties": {
+              "detected_face_observations": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "classified_face_observations": {
+                "const": 0
+              },
+              "coverage": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "const": "VISION"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sampled_frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "face",
+        "learning_state",
+        "head_pose_calibrated"
+      ],
+      "properties": {
+        "face": {
+          "type": "boolean"
+        },
+        "learning_state": {
+          "type": "boolean"
+        },
+        "head_pose_calibrated": {
+          "type": "boolean"
+        },
+        "basic_expression": {
+          "type": "boolean"
+        },
+        "posed_classification": {
+          "type": "boolean"
+        }
+      }
+    },
+    "timings_ms": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 120000
+      }
+    },
+    "three_class_analysis": {
+      "$ref": "#/$defs/three_class_analysis"
+    }
+  },
+  "$defs": {
+    "label": {
+      "enum": [
+        "Anger",
+        "Contempt",
+        "Disgust",
+        "Fear",
+        "Happiness",
+        "Neutral",
+        "Sadness",
+        "Surprise"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "Anger",
+        "Contempt",
+        "Disgust",
+        "Fear",
+        "Happiness",
+        "Neutral",
+        "Sadness",
+        "Surprise"
+      ],
+      "propertyNames": {
+        "$ref": "#/$defs/label"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7200
+      }
+    },
+    "scores": {
+      "type": "object",
+      "required": [
+        "Anger",
+        "Contempt",
+        "Disgust",
+        "Fear",
+        "Happiness",
+        "Neutral",
+        "Sadness",
+        "Surprise"
+      ],
+      "propertyNames": {
+        "$ref": "#/$defs/label"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "face": {
+      "type": "object",
+      "required": [
+        "time_seconds",
+        "bbox",
+        "region",
+        "quality"
+      ],
+      "properties": {
+        "time_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 59
+        },
+        "bbox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[0-2]-[0-2]$"
+        },
+        "quality": {
+          "enum": [
+            "CLASSIFIED",
+            "UNAVAILABLE"
+          ]
+        },
+        "unavailable_reason": {
+          "const": "INSUFFICIENT_EVIDENCE"
+        },
+        "expression": {
+          "$ref": "#/$defs/label"
+        },
+        "expression_model": {
+          "type": "string"
+        },
+        "expression_scores": {
+          "$ref": "#/$defs/scores"
+        },
+        "expression_max_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "CLASSIFIED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "expression",
+          "expression_model",
+          "expression_scores",
+          "expression_max_score"
+        ],
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "expression"
+              ]
+            },
+            {
+              "required": [
+                "expression_scores"
+              ]
+            },
+            {
+              "required": [
+                "expression_max_score"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "vision_observation": {
+      "type": "object",
+      "required": [
+        "time_seconds",
+        "track_id",
+        "bbox",
+        "region",
+        "quality",
+        "head_up",
+        "learning_state",
+        "features"
+      ],
+      "properties": {
+        "time_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 59
+        },
+        "track_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7199
+        },
+        "bbox": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20000000
+          }
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[0-2]-[0-2]$"
+        },
+        "quality": {
+          "enum": [
+            "VALID_FACE",
+            "FACE_UNAVAILABLE"
+          ]
+        },
+        "head_up": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "learning_state": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "engagement",
+            "confusion",
+            "boredom",
+            "engagement_probabilities",
+            "confusion_probabilities",
+            "boredom_probabilities"
+          ],
+          "properties": {
+            "engagement": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "confusion": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "boredom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "engagement_probabilities": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 4,
+              "propertyNames": {
+                "enum": [
+                  "0",
+                  "1",
+                  "2",
+                  "3"
+                ]
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "confusion_probabilities": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 4,
+              "propertyNames": {
+                "enum": [
+                  "0",
+                  "1",
+                  "2",
+                  "3"
+                ]
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "boredom_probabilities": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 4,
+              "propertyNames": {
+                "enum": [
+                  "0",
+                  "1",
+                  "2",
+                  "3"
+                ]
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "features": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 18,
+          "maxItems": 18,
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          }
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "roll": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "expression": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "patternProperties": {
+        "^au_[0-9]+$": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "FACE_UNAVAILABLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "head_up": {
+            "const": null
+          },
+          "learning_state": {
+            "const": null
+          },
+          "features": {
+            "const": null
+          },
+          "pitch": false,
+          "yaw": false,
+          "roll": false,
+          "expression": false
+        },
+        "patternProperties": {
+          "^au_": false
+        }
+      },
+      "description": "Track IDs are temporary. Runtime additionally checks ordered boxes, unique track/time pairs, probability sums and expectations."
+    },
+    "three_class_analysis": {
+      "type": "object",
+      "required": [
+        "scope",
+        "purpose",
+        "model_version",
+        "score_calibrated",
+        "student_identity",
+        "minimum_native_face_pixels",
+        "minimum_valid_frames",
+        "sampled_frames",
+        "tracks",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "TEMPORARY_FACE_TRACKS"
+        },
+        "purpose": {
+          "const": "SCRIPTED_DEMONSTRATION"
+        },
+        "model_version": {
+          "const": "posed-three-class-finetune-v2/fold-1/F"
+        },
+        "score_calibrated": {
+          "const": false
+        },
+        "student_identity": {
+          "const": false
+        },
+        "minimum_native_face_pixels": {
+          "const": 48
+        },
+        "minimum_valid_frames": {
+          "const": 2
+        },
+        "sampled_frames": {
+          "enum": [
+            1,
+            3
+          ]
+        },
+        "tracks": {
+          "type": "array",
+          "maxItems": 360,
+          "items": {
+            "type": "object",
+            "required": [
+              "track_id",
+              "bbox",
+              "region",
+              "valid_frames",
+              "label",
+              "scores",
+              "unavailable_reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "track_id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 359
+              },
+              "bbox": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20000000
+                }
+              },
+              "region": {
+                "type": "string",
+                "pattern": "^[0-2]-[0-2]$"
+              },
+              "valid_frames": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "label": {
+                "enum": [
+                  "engaged",
+                  "confused",
+                  "bored",
+                  "unknown"
+                ]
+              },
+              "scores": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "engaged",
+                      "confused",
+                      "bored"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "engaged": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "confused": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "bored": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "unavailable_reason": {
+                "enum": [
+                  null,
+                  "INSUFFICIENT_VALID_FRAMES"
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "label": {
+                  "const": "unknown"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "valid_frames": {
+                  "maximum": 1
+                },
+                "scores": {
+                  "type": "null"
+                },
+                "unavailable_reason": {
+                  "const": "INSUFFICIENT_VALID_FRAMES"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "valid_frames": {
+                  "minimum": 2
+                },
+                "scores": {
+                  "type": "object",
+                  "required": [
+                    "engaged",
+                    "confused",
+                    "bored"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "engaged": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "confused": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "bored": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "unavailable_reason": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "total_tracks",
+            "classified_tracks",
+            "unknown_tracks",
+            "coverage",
+            "counts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "total_tracks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "classified_tracks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "unknown_tracks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "coverage": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "counts": {
+              "type": "object",
+              "required": [
+                "engaged",
+                "confused",
+                "bored",
+                "unknown"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engaged": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "confused": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "bored": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "unknown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 360
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Every temporary track must have matching base observations; valid_frames equals its VALID_FACE count. Scores sum to one and label is their maximum. Counts and coverage agree with tracks; no tracks means null coverage. No identity or calibrated psychological probability is claimed."
+    }
+  }
+}

@@ -1,0 +1,41 @@
+name: Web behaviour checks
+on:
+  push:
+    paths:
+      - 'backend/src/main/resources/static/**'
+      - 'backend/src/main/resources/templates/**'
+      - 'scripts/test_*.cjs'
+      - 'scripts/ci.sh'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'backend/src/main/resources/static/**'
+      - 'backend/src/main/resources/templates/**'
+      - 'scripts/test_*.cjs'
+      - 'scripts/ci.sh'
+      - '.github/workflows/web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Run web behaviour checks
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/web
+          node --version | tee artifacts/web/runtime.txt
+          bash scripts/ci.sh web 2>&1 | tee artifacts/web/test-results.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: web-evidence
+          retention-days: 7
+          path: artifacts/web

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" th:content="${_csrf.token}"><meta name="csrf-header" th:content="${_csrf.headerName}">
+<title>用户管理 · 观课</title><link rel="stylesheet" href="/assets/tabler/1.5.0/tabler.min.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/workspace.css"></head>
+<body class="app-shell">
+<aside th:replace="~{fragments/navigation :: rail('users', 'admin')}"></aside>
+<main class="workspace">
+<h1 class="sr-only" id="page-title">用户管理</h1>
+<p id="user-message" class="notice" role="status" hidden></p>
+<section class="card"><div class="section-head user-head"><h2>账号列表 <span id="user-total" class="pill">—</span></h2>
+<form id="search-users" class="actions user-search"><label class="form-label" for="user-query">用户名</label><input id="user-query" class="form-control" name="query" placeholder="搜索用户名" maxlength="40"><button class="btn btn-outline-primary">搜索</button><button type="button" id="add-user" class="btn btn-outline-primary">新建学生账号</button></form></div>
+<div class="actions"><button type="button" id="invite-teacher" class="btn btn-outline-primary">邀请教师</button></div>
+<div class="table-wrap"><table class="table table-vcenter"><thead><tr><th scope="col">账号</th><th scope="col">真实姓名</th><th scope="col">身份</th><th scope="col">创建时间</th><th scope="col">启用状态</th><th scope="col">操作</th></tr></thead><tbody id="user-rows"></tbody></table></div>
+<div class="actions user-pagination"><button id="user-previous" class="btn btn-outline-primary">上一页</button><span id="user-page" class="pill"></span><button id="user-next" class="btn btn-outline-primary">下一页</button></div></section>
+  <footer th:replace="~{fragments/filing :: website}"></footer>
+</main>
+<dialog id="teacher-invitations" aria-labelledby="invitation-heading">
+<h2 id="invitation-heading">邀请教师</h2>
+<p>邀请码 24 小时内有效，仅能注册一个教师账号。</p>
+<div id="issued-invitation-home"><div id="issued-invitation" hidden>
+<label class="form-label" for="issued-code">教师邀请码</label>
+<div class="actions"><input id="issued-code" class="form-control" readonly><button type="button" id="copy-invitation" class="btn btn-outline-primary">复制</button></div>
+<p id="invite-copy-feedback" role="status"></p>
+</div></div>
+<p id="invitation-feedback" role="status" aria-live="polite"></p>
+<h3 class="invitation-history-heading">签发记录</h3>
+<p id="invitation-empty" hidden>暂无邀请码</p>
+<ul id="invitation-rows" class="invitation-history"></ul>
+<div class="dialog-actions"><button type="button" id="close-invitations" class="btn" autofocus>关闭</button><button type="button" id="issue-invitation" class="btn btn-primary">生成邀请码</button></div>
+</dialog>
+<dialog id="create-user"><form id="create-user-form"><h2>新建学生账号</h2>
+<label class="form-label">用户名<input class="form-control" name="username" required minlength="3" maxlength="40" pattern="[a-z0-9][a-z0-9_.-]{2,39}" autocomplete="off"></label>
+<ul class="field-rules"><li>3–40位小写字母、数字或 ._-</li><li>以字母或数字开头</li></ul>
+<label class="form-label">初始密码<input class="form-control" name="password" type="password" required minlength="8" maxlength="16" autocomplete="new-password"></label>
+<ul class="field-rules"><li>8–16位数字、字母或符号</li><li>至少包含其中两类</li></ul>
+<p class="muted">请通过合适的渠道交给本人，并提醒其首次登录后修改密码。</p><p id="create-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" id="close-user" class="btn">取消</button><button class="btn btn-primary">创建账号</button></div></form></dialog>
+<dialog id="change-state" aria-labelledby="state-heading" aria-describedby="state-description"><form id="change-state-form"><h2 id="state-heading"></h2><p id="state-description" class="muted"></p><p id="state-error" role="alert"></p><div class="dialog-actions"><button type="button" id="close-state" class="btn" autofocus>取消</button><button class="btn btn-primary">确认</button></div></form></dialog>
+<dialog id="reset-password"><form id="reset-password-form"><h2>重置密码</h2><p>账号：<strong id="reset-account"></strong> · 真实姓名：<strong id="reset-name"></strong></p>
+<label class="form-label">管理员当前密码<input class="form-control" name="operatorPassword" type="password" required autocomplete="current-password" maxlength="64"></label>
+<label class="form-label">临时密码<input class="form-control" name="temporaryPassword" type="password" required autocomplete="new-password" minlength="8" maxlength="16"></label>
+<label class="form-label">确认临时密码<input class="form-control" name="confirmPassword" type="password" required autocomplete="new-password" minlength="8" maxlength="16"></label>
+<label><input name="identityConfirmed" type="checkbox" required> 已核对账号本人的身份</label><p id="reset-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" id="cancel-reset" class="btn">取消</button><button class="btn btn-primary">重置密码</button></div></form></dialog>
+<script src="/request-deadline.js"></script><script src="/users.js"></script></body></html>

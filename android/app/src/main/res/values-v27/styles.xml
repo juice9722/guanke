@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Guanke" parent="Base.Guanke">
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#F0F3ED</item>
+    </style>
+</resources>

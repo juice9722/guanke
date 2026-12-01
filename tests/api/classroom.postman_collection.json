@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "课堂系统业务验收（会创建测试课堂）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "teacherPassword",
+      "value": ""
+    },
+    {
+      "key": "studentPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "创建测试课堂",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/classrooms",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "teacher",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{teacherPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Postman 验收测试数据\", \"expectedStudents\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('classroomId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "学生反馈",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/classrooms/{{classroomId}}/feedback",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "student",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{studentPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"emoji\": \"CONFUSED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "拒绝学生读取他人反馈",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/classrooms/{{classroomId}}/feedback",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "student",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{studentPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "教师查询反馈",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/classrooms/{{classroomId}}/feedback",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "teacher",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{teacherPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "非法反馈被拒绝",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/classrooms/{{classroomId}}/feedback",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "student",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{studentPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"emoji\": \"INVALID\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSV 导出",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/classrooms/{{classroomId}}/export",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "teacher",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{teacherPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

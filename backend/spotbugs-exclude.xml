@@ -1,0 +1,4 @@
+<FindBugsFilter>
+  <!-- Spring owns injected collaborators; copying them would break repository/service proxies. -->
+  <Match><Bug pattern="EI_EXPOSE_REP2"/></Match>
+</FindBugsFilter>

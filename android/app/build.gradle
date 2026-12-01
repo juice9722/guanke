@@ -1,0 +1,76 @@
+plugins { id 'com.android.application' }
+def classroomServerUrl = providers.gradleProperty('classroomServerUrl').getOrElse('').trim()
+def classroomSupportEmail = providers.gradleProperty('classroomSupportEmail').getOrElse('yunyunj2@163.com').trim()
+if (classroomSupportEmail && (classroomSupportEmail.length() > 254 ||
+        !(classroomSupportEmail ==~ /[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/))) {
+    throw new GradleException('classroomSupportEmail must be a single valid contact email address')
+}
+def classroomPreviewValue = providers.gradleProperty('classroomPreviewOnly').getOrElse('false')
+if (!(classroomPreviewValue in ['true', 'false'])) {
+    throw new GradleException('classroomPreviewOnly must be true or false')
+}
+def classroomPreviewOnly = classroomPreviewValue == 'true'
+android {
+    namespace 'edu.ustc.classroom.android'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'edu.ustc.classroom.android'
+        minSdk 26
+        targetSdk 35
+        versionCode providers.gradleProperty('classroomVersionCode').getOrElse('46').toInteger()
+        versionName providers.gradleProperty('classroomVersionName').getOrElse('0.4.39')
+        buildConfigField 'String', 'SERVER_URL', groovy.json.JsonOutput.toJson(classroomServerUrl)
+        buildConfigField 'String', 'SUPPORT_EMAIL', groovy.json.JsonOutput.toJson(classroomSupportEmail)
+        buildConfigField 'String', 'APP_FILING_NUMBER', groovy.json.JsonOutput.toJson('赣ICP备2026025469号-2A')
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            buildConfigField 'boolean', 'PREVIEW_ONLY', 'false'
+        }
+        release { buildConfigField 'boolean', 'PREVIEW_ONLY', classroomPreviewOnly.toString() }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
+    lint { abortOnError true }
+}
+def releaseEndpointCheck = tasks.register('validateReleaseEndpoint') {
+    inputs.property('classroomServerUrl', classroomServerUrl)
+    inputs.property('classroomPreviewOnly', classroomPreviewOnly)
+    doLast {
+        if (classroomPreviewOnly) {
+            if (classroomServerUrl) {
+                throw new GradleException('Preview-only release must not include a service origin')
+            }
+            return
+        }
+        if (!classroomServerUrl) {
+            throw new GradleException('Online release requires classroomServerUrl; use classroomPreviewOnly=true only for pre-deployment preview inputs')
+        }
+        URI origin
+        try { origin = new URI(classroomServerUrl) }
+        catch (java.net.URISyntaxException invalid) {
+            throw new GradleException('classroomServerUrl must be a valid HTTPS origin', invalid)
+        }
+        if (origin.scheme != 'https' || origin.host == null || origin.rawUserInfo != null
+                || origin.rawQuery != null || origin.rawFragment != null
+                || !(origin.rawPath in ['', '/']) || origin.port == 0 || origin.port > 65535
+                || origin.rawAuthority.endsWith(':')) {
+            throw new GradleException('classroomServerUrl must be an HTTPS origin without credentials, a path, query or fragment, and with a valid port')
+        }
+    }
+}
+tasks.configureEach {
+    if (name == 'preReleaseBuild') { dependsOn(releaseEndpointCheck) }
+}
+dependencies {
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation 'junit:junit:4.13.2'
+}

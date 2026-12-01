@@ -1,0 +1,41 @@
+<resources>
+    <style name="Base.Guanke" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#385E48</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D8E8DC</item>
+        <item name="colorOnPrimaryContainer">#213C2E</item>
+        <item name="colorSecondary">#527361</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorTertiary">#B9782D</item>
+        <item name="colorTertiaryContainer">#FAECD9</item>
+        <item name="colorOnTertiaryContainer">#4E321C</item>
+        <item name="android:colorBackground">#F0F3ED</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#E2ECDF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FBFDF9</item>
+        <item name="colorSurfaceContainer">#F8FAF6</item>
+        <item name="colorSurfaceContainerHigh">#F8FAF6</item>
+        <item name="colorSurfaceContainerHighest">#F8FAF6</item>
+        <item name="colorOnSurface">#213C2E</item>
+        <item name="colorOnSurfaceVariant">#58685D</item>
+        <item name="colorSecondaryContainer">#E2ECDF</item>
+        <item name="colorOnSecondaryContainer">#213C2E</item>
+        <item name="colorOutline">#9AAB9C</item>
+        <item name="colorError">#9B453E</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Guanke.Dialog</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F0F3ED</item>
+        <item name="android:navigationBarColor">#213C2E</item>
+        <item name="android:colorAccent">#385E48</item>
+        <item name="android:autofilledHighlight">@drawable/autofill_highlight</item>
+    </style>
+    <style name="ThemeOverlay.Guanke.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="backgroundTint">#F8FAF6</item>
+        <item name="colorSurface">#F8FAF6</item>
+        <item name="colorOnSurface">#213C2E</item>
+        <item name="colorPrimary">#385E48</item>
+    </style>
+    <style name="Theme.Guanke" parent="Base.Guanke" />
+</resources>

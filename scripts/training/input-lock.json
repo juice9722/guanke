@@ -1,0 +1,28 @@
+{
+  "protocol": "POSED-RESHOOT-20261105-v2",
+  "files": {
+    "20261105/reshoot-training-v1/user-labels-complete-v1.json": "a30e673cf2694f3112045ddabec1fd3017ae4793e0f1a0ebed2182db111a4728",
+    "20261027/posed-training/native-preflight-20261029-v1/eligible-inputs.npy": "acbc4e14a1e43288b3a3880fa8b9efc762af1685f8884febcc010d0f3f537404",
+    "20261105/reshoot-training-v1/cache-v1/features.npz": "e22603bb81e6fd62fecee4fc8cf5db45f30ac1b23dd016cfd54546bcf6ac96ae",
+    "20261105/reshoot-training-v1/cache-v1/feature-map.json": "7764458e2b5e5e7ce2d0be05a9c2bc12be64a8a3df7e2271fa435cbf3a5f701e",
+    "20261105/reshoot-training-v1/cache-v1/detections.json": "70d16385f985dabbe90809dfe8a4eb3380691c59048c073657b1f1338a50444e",
+    "20261105/reshoot-training-v1/comparison-v1/sample-manifest-frozen.json": "a432f3575d5f6c23726292e33c08b114e27d81ea05e8ee18684b9cdde7dc9fe2",
+    "20261105/reshoot-training-v1/comparison-v1/split-plans-frozen.json": "94e153df943c1e670f433959ede37c5a9b2b8a50a38190a141233d5a76b5eb41",
+    "20261027/posed-training/training-20261028-v1/usable-person-clips.json": "3df3af322241145f3229deb86c65d793a1614250b9a2688e56bdcb6573263e3e",
+    "20261105/reshoot-training-v1/finetune-v2/inputs.npy": "10c6a7da45ec5043b10e2157dd40ddab622d2ada4c7fa925cd63b0c82f57aa00",
+    "20261105/reshoot-training-v1/finetune-v2/manifest.json": "b9bc0639ff5335b098c6369ac90cf4495225cf4a5bdfae04fee3ac7f5cb17e80",
+    "20261105/reshoot-training-v1/finetune-v2/preparation.json": "8deb7ac9ad77e6c59ff50eb58976e526242ce69891fb14bf12064872cb7c8b96",
+    "20261105/reshoot-training-v1/finetune-v2/protocol-frozen.md": "fb2a4861375973d8ada20cbc5fcdfd9c1090774a6bc419aabdec33eea1895a01",
+    "20261027/posed-training/native-preflight-20261029-v1/native-b0-traced-v2.pt": "90f9e31bf2fd99f53816784fc51e149f60170d77c33cc766e110b4c303572781",
+    "20261027/posed-training/shortclip-cache-v1/features.npz": "02218f65cda7b096ba617be83e8dc05b03406a1e1afef6589cc9a27a102befce",
+    "20261027/posed-training/native-preflight-20261029-v1/eligible-map.json": "1a6814154545b924e406b3f112647815e430e838baf0a3503024aae0c6a8c7e0",
+    "20261027/posed-training/training-20261028-v1/pooled-features.npz": "030b7e07d7339c993eacfe3f6dedda45d0275ca6d0fd9a70e9fa90c6a2563f42",
+    "20261105/reshoot-training-v1/comparison-v1/pooled-new-features.npz": "f33616eb9f9f9debeb13e01e4fc4b934a18f49d0aa17ae7d79c069a4ed06f7c8",
+    "20261105/reshoot-training-v1/comparison-v1/oof-predictions.json": "db34d9fd049f8d14bedf43543d3483996068a4ef511e17d52f504ed9678e4955",
+    "20261105/reshoot-training-v1/comparison-v1/fold-1-selected.joblib": "94c7b8dcc658a748a75595686eebe7285ee308fc32133a48fc31f652ec39b0e1",
+    "20261105/reshoot-training-v1/comparison-v1/fold-2-selected.joblib": "9d9852aff77831e4811e2394a36291f8937a5098eb4f673c88f85edd83c10348",
+    "20261105/reshoot-training-v1/comparison-v1/fold-3-selected.joblib": "609a25b7a9d6a7421388b40df6af05f2309527cccce6953177ef96948e892481",
+    "20261105/reshoot-training-v1/comparison-v1/fold-4-selected.joblib": "fd1bd772cb4eebdb42763f59a0c30d9b33baed7836d62d8c493039fb24aae9fa",
+    "20261105/reshoot-training-v1/comparison-v1/fold-5-selected.joblib": "8ba9ac466b83b7c7274698c50f8436c49e0e2245803ffd700c2da6c43f2a3891"
+  }
+}
